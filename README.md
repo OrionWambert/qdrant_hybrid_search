@@ -86,7 +86,15 @@ kpriss2dev/
 └── .gitignore
 ```
 
+## Screenshots
+
+![Search for sugar-related medicines](screenshots/search-sugar.png)
+
+![Search for headache treatment](screenshots/search-headache.png)
+
 ## Dataset
+
+**Source**: [250k Medicines Usage, Side Effects and Substitutes](https://www.kaggle.com/datasets/shudhanshusingh/250k-medicines-usage-side-effects-and-substitutes) on Kaggle
 
 The medicine dataset contains:
 - **name**: Medicine name
