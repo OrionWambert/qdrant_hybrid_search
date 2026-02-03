@@ -1,0 +1,29 @@
+[project]
+name = "kpriss2dev"
+version = "0.1.0"
+description = "Hybrid semantic search for medical records using Qdrant, PubMedBERT embeddings, and BM25"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+keywords = ["medical", "search", "embeddings", "qdrant", "hybrid-search"]
+
+dependencies = [
+    "qdrant-client[fastembed]>=1.12.0",
+    "sentence-transformers>=3.0.0",
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.5.0",
+    "ipykernel>=6.0.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kpriss2Dev | Medicine Search</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #0a0a0a;
+            --bg-primary: #111111;
+            --bg-card: #1a1a1a;
+            --bg-card-hover: #222222;
+            --border-subtle: rgba(245, 158, 11, 0.15);
+            --border-glow: rgba(245, 158, 11, 0.4);
+            --text-primary: #fafafa;
+            --text-secondary: #a3a3a3;
+            --text-muted: #737373;
+            --accent-amber: #f59e0b;
+            --accent-amber-light: #fbbf24;
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+            --gradient-primary: linear-gradient(135deg, var(--accent-amber), var(--accent-amber-light));
+            --shadow-glow: 0 0 60px rgba(245, 158, 11, 0.12);
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.6);
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-pill: 50px;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Background */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ambient-bg::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            left: -20%;
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(ellipse, rgba(245, 158, 11, 0.06) 0%, transparent 60%);
+            animation: float 25s ease-in-out infinite;
+        }
+
+        .ambient-bg::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            right: -20%;
+            width: 70%;
+            height: 70%;
+            background: radial-gradient(ellipse, rgba(16, 185, 129, 0.04) 0%, transparent 60%);
+            animation: float 20s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(3%, 2%) rotate(2deg); }
+            66% { transform: translate(-2%, 3%) rotate(-1deg); }
+        }
+
+        /* Grid Pattern Overlay */
+        .grid-pattern {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(245, 158, 11, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(245, 158, 11, 0.025) 1px, transparent 1px);
+            background-size: 50px 50px;
+            mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black, transparent);
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 2.5rem 0 3rem;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 52px;
+            height: 52px;
+            background: var(--gradient-primary);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.3);
+            position: relative;
+        }
+
+        .logo-icon::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            background: var(--gradient-primary);
+            border-radius: inherit;
+            opacity: 0.4;
+            filter: blur(12px);
+            z-index: -1;
+        }
+
+        .logo-icon svg {
+            width: 28px;
+            height: 28px;
+            fill: var(--bg-deep);
+        }
+
+        .logo-text {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tagline {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            letter-spacing: 0.02em;
+        }
+
+        /* Search Section */
+        .search-section {
+            margin-bottom: 2.5rem;
+            animation: slideUp 0.8s ease-out 0.1s both;
+        }
+
+        .search-container {
+            position: relative;
+            max-width: 700px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-pill);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .search-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, var(--border-glow), transparent 50%, var(--border-glow));
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            -webkit-mask-composite: xor;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .search-container:focus-within {
+            box-shadow: var(--shadow-glow);
+            border-color: var(--border-glow);
+        }
+
+        .search-container:focus-within::before {
+            opacity: 1;
+        }
+
+        .search-inner {
+            display: flex;
+            align-items: center;
+            padding: 0.375rem 0.5rem 0.375rem 1.5rem;
+        }
+
+        .search-icon {
+            width: 24px;
+            height: 24px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+            margin-right: 0.75rem;
+        }
+
+        .search-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            padding: 0.875rem 0;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-btn {
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: var(--radius-pill);
+            padding: 0.875rem 1.75rem;
+            font-family: 'Sora', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--bg-deep);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(245, 158, 11, 0.4);
+        }
+
+        .search-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Results Section */
+        .results-section {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            padding: 0 0.25rem;
+        }
+
+        .results-title {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .results-count {
+            font-family: 'Sora', sans-serif;
+            font-size: 0.85rem;
+            color: var(--accent-amber);
+            background: rgba(245, 158, 11, 0.1);
+            padding: 0.375rem 0.875rem;
+            border-radius: var(--radius-pill);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .results-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Medicine Card */
+        .medicine-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            animation: cardIn 0.5s ease-out both;
+        }
+
+        .medicine-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--gradient-primary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .medicine-card:hover {
+            border-color: var(--border-glow);
+            background: var(--bg-card-hover);
+            transform: translateX(4px);
+            box-shadow: var(--shadow-card);
+        }
+
+        .medicine-card:hover::before {
+            opacity: 1;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .medicine-name {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .card-badges {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .match-badge {
+            font-family: 'Sora', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 0.25rem 0.625rem;
+            border-radius: var(--radius-sm);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .match-badge.hybrid {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.2));
+            color: var(--accent-amber);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .match-badge.dense {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-emerald);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .match-badge.sparse {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--accent-amber-light);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .score-badge {
+            font-family: 'Sora', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--accent-amber-light);
+            background: rgba(251, 191, 36, 0.1);
+            padding: 0.25rem 0.625rem;
+            border-radius: var(--radius-sm);
+        }
+
+        .therapeutic-class {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--accent-emerald);
+            background: rgba(16, 185, 129, 0.1);
+            padding: 0.375rem 0.75rem;
+            border-radius: var(--radius-pill);
+            margin-bottom: 1rem;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .therapeutic-class svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Uses Section */
+        .card-section {
+            margin-bottom: 1rem;
+        }
+
+        .section-label {
+            font-family: 'Sora', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        .uses-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .use-tag {
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            background: rgba(245, 158, 11, 0.1);
+            padding: 0.375rem 0.75rem;
+            border-radius: var(--radius-pill);
+            border: 1px solid rgba(245, 158, 11, 0.15);
+            transition: all 0.2s ease;
+        }
+
+        .use-tag:hover {
+            background: rgba(245, 158, 11, 0.2);
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        /* Side Effects Collapsible */
+        .side-effects-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--accent-amber);
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            padding: 0.5rem 0.875rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            text-align: left;
+        }
+
+        .side-effects-toggle:hover {
+            background: rgba(245, 158, 11, 0.15);
+        }
+
+        .side-effects-toggle svg {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.2s ease;
+        }
+
+        .side-effects-toggle.open svg {
+            transform: rotate(180deg);
+        }
+
+        .side-effects-content {
+            display: none;
+            padding: 0.75rem;
+            margin-top: 0.5rem;
+            background: rgba(245, 158, 11, 0.05);
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .side-effects-content.show {
+            display: block;
+            animation: expand 0.3s ease-out;
+        }
+
+        @keyframes expand {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Substitutes */
+        .substitutes-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.375rem;
+        }
+
+        .substitute-item {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            background: var(--bg-primary);
+            padding: 0.25rem 0.625rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            color: var(--text-muted);
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 10, 10, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(12px);
+        }
+
+        .loading-overlay.active {
+            display: flex;
+            animation: overlayIn 0.3s ease-out;
+        }
+
+        @keyframes overlayIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .loader {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        /* DNA Helix Loader */
+        .dna-loader {
+            width: 80px;
+            height: 100px;
+            position: relative;
+            perspective: 500px;
+        }
+
+        .dna-strand {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            animation: dnaRotate 2s linear infinite;
+        }
+
+        .dna-pair {
+            position: absolute;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dna-pair:nth-child(1) { top: 0%; animation-delay: 0s; }
+        .dna-pair:nth-child(2) { top: 16.6%; animation-delay: 0.15s; }
+        .dna-pair:nth-child(3) { top: 33.3%; animation-delay: 0.3s; }
+        .dna-pair:nth-child(4) { top: 50%; animation-delay: 0.45s; }
+        .dna-pair:nth-child(5) { top: 66.6%; animation-delay: 0.6s; }
+        .dna-pair:nth-child(6) { top: 83.3%; animation-delay: 0.75s; }
+
+        .dna-pair {
+            animation: dnaPair 1s ease-in-out infinite;
+        }
+
+        .dna-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .dna-dot.left {
+            background: var(--accent-amber);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.6);
+        }
+
+        .dna-dot.right {
+            background: var(--accent-emerald);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.6);
+        }
+
+        .dna-line {
+            position: absolute;
+            height: 2px;
+            left: 12px;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(90deg, var(--accent-amber), var(--accent-emerald));
+            opacity: 0.4;
+            animation: lineGlow 1s ease-in-out infinite;
+        }
+
+        @keyframes dnaRotate {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(360deg); }
+        }
+
+        @keyframes dnaPair {
+            0%, 100% { transform: scaleX(1); }
+            50% { transform: scaleX(0.3); }
+        }
+
+        @keyframes lineGlow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Pulse rings */
+        .loader-rings {
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .loader-ring {
+            position: absolute;
+            inset: 0;
+            border: 1px solid var(--accent-amber);
+            border-radius: 50%;
+            opacity: 0;
+            animation: ringPulse 2s ease-out infinite;
+        }
+
+        .loader-ring:nth-child(2) { animation-delay: 0.5s; }
+        .loader-ring:nth-child(3) { animation-delay: 1s; }
+
+        @keyframes ringPulse {
+            0% { transform: scale(0.5); opacity: 0.5; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .loader-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .loader-text {
+            font-family: 'Sora', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            letter-spacing: 0.02em;
+        }
+
+        .loader-subtext {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .loader-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .loader-dots span {
+            width: 4px;
+            height: 4px;
+            background: var(--accent-amber);
+            border-radius: 50%;
+            animation: dotBounce 1.4s ease-in-out infinite;
+        }
+
+        .loader-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .loader-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes dotBounce {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+            40% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1001;
+        }
+
+        .toast {
+            background: var(--bg-card);
+            border: 1px solid var(--accent-rose);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast svg {
+            width: 20px;
+            height: 20px;
+            color: var(--accent-rose);
+            flex-shrink: 0;
+        }
+
+        .toast span {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateX(-16px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .container {
+                padding: 1rem;
+            }
+
+            header {
+                padding: 1.5rem 0 2rem;
+            }
+
+            .logo-text {
+                font-size: 1.5rem;
+            }
+
+            .search-inner {
+                padding: 0.25rem 0.25rem 0.25rem 1rem;
+            }
+
+            .search-input {
+                font-size: 1rem;
+            }
+
+            .search-btn {
+                padding: 0.75rem 1.25rem;
+                font-size: 0.85rem;
+            }
+
+            .medicine-card {
+                padding: 1.25rem;
+            }
+
+            .card-header {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .card-badges {
+                align-self: flex-start;
+            }
+
+            .toast-container {
+                left: 1rem;
+                right: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-bg">
+        <div class="grid-pattern"></div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader">
+            <div class="dna-loader">
+                <div class="loader-rings">
+                    <div class="loader-ring"></div>
+                    <div class="loader-ring"></div>
+                    <div class="loader-ring"></div>
+                </div>
+                <div class="dna-strand">
+                    <div class="dna-pair">
+                        <div class="dna-dot left"></div>
+                        <div class="dna-line"></div>
+                        <div class="dna-dot right"></div>
+                    </div>
+                    <div class="dna-pair">
+                        <div class="dna-dot left"></div>
+                        <div class="dna-line"></div>
+                        <div class="dna-dot right"></div>
+                    </div>
+                    <div class="dna-pair">
+                        <div class="dna-dot left"></div>
+                        <div class="dna-line"></div>
+                        <div class="dna-dot right"></div>
+                    </div>
+                    <div class="dna-pair">
+                        <div class="dna-dot left"></div>
+                        <div class="dna-line"></div>
+                        <div class="dna-dot right"></div>
+                    </div>
+                    <div class="dna-pair">
+                        <div class="dna-dot left"></div>
+                        <div class="dna-line"></div>
+                        <div class="dna-dot right"></div>
+                    </div>
+                    <div class="dna-pair">
+                        <div class="dna-dot left"></div>
+                        <div class="dna-line"></div>
+                        <div class="dna-dot right"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="loader-content">
+                <p class="loader-text">Analyzing medical database</p>
+                <div class="loader-subtext">
+                    <span>Processing</span>
+                    <div class="loader-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24"><path d="M19.5 12c0 .23-.01.45-.03.68l1.86 1.86c.26-.78.42-1.61.47-2.47h-2.3zm-7.5 7.5c-4.14 0-7.5-3.36-7.5-7.5 0-.23.01-.45.03-.68l-1.86-1.86c-.26.78-.42 1.61-.47 2.47h2.3c0 4.14 3.36 7.5 7.5 7.5zm0-15c4.14 0 7.5 3.36 7.5 7.5h2.5c0-5.52-4.48-10-10-10s-10 4.48-10 10h2.5c0-4.14 3.36-7.5 7.5-7.5zm-1-2v3h2v-3h-2zm-7.45 4.61l1.41 1.41 2.12-2.12-1.41-1.41-2.12 2.12zm14.9 0l-2.12 2.12 1.41 1.41 2.12-2.12-1.41-1.41z"/></svg>
+                </div>
+                <span class="logo-text">Kpriss2Dev</span>
+            </div>
+            <p class="tagline">Hybrid medicine search powered by AI</p>
+        </header>
+
+        <section class="search-section">
+            <div class="search-container">
+                <div class="search-inner">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search symptoms, conditions, or medicines..." autocomplete="off">
+                    <button class="search-btn" id="searchBtn">Search</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="results-section" id="resultsSection" style="display: none;">
+            <div class="results-header">
+                <h2 class="results-title">Results</h2>
+                <span class="results-count" id="resultsCount">0 medicines</span>
+            </div>
+            <div class="results-grid" id="resultsGrid"></div>
+        </section>
+
+        <div class="empty-state" id="emptyState">
+            <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <h3>Search for medicines</h3>
+            <p>Enter symptoms, conditions, or medicine names</p>
+        </div>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsGrid = document.getElementById('resultsGrid');
+        const resultsCount = document.getElementById('resultsCount');
+        const emptyState = document.getElementById('emptyState');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const toastContainer = document.getElementById('toastContainer');
+
+        async function performSearch() {
+            const query = searchInput.value.trim();
+            if (!query) return;
+
+            loadingOverlay.classList.add('active');
+
+            try {
+                const response = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, limit: 10 })
+                });
+
+                if (!response.ok) throw new Error('Search failed');
+
+                const data = await response.json();
+                displayResults(data.results || []);
+            } catch (error) {
+                showToast('Search failed. Please try again.');
+                console.error('Search error:', error);
+            } finally {
+                loadingOverlay.classList.remove('active');
+            }
+        }
+
+        function displayResults(results) {
+            if (!results || results.length === 0) {
+                resultsSection.style.display = 'none';
+                emptyState.innerHTML = `
+                    <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+                    </svg>
+                    <h3>No medicines found</h3>
+                    <p>Try different keywords or check your spelling</p>
+                `;
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            resultsSection.style.display = 'block';
+            resultsCount.textContent = `${results.length} medicine${results.length !== 1 ? 's' : ''}`;
+
+            resultsGrid.innerHTML = results.map((result, index) => {
+                const score = typeof result.score === 'number' ? result.score.toFixed(2) : '—';
+
+                // Parse uses
+                const uses = result.uses ? result.uses.split(',').map(u => u.trim()).filter(u => u) : [];
+                const usesHtml = uses.length > 0
+                    ? uses.map(u => `<span class="use-tag">${u}</span>`).join('')
+                    : '<span class="use-tag">General use</span>';
+
+                // Parse side effects
+                const sideEffects = result.side_effects || '';
+                const hasSideEffects = sideEffects.length > 0;
+
+                // Parse substitutes
+                const substitutes = result.substitutes ? result.substitutes.split(',').map(s => s.trim()).filter(s => s).slice(0, 4) : [];
+                const substitutesHtml = substitutes.length > 0
+                    ? substitutes.map(s => `<span class="substitute-item">${s}</span>`).join('')
+                    : '';
+
+                // Therapeutic class
+                const therapyClass = result.therapeutic_class || '';
+
+                return `
+                    <article class="medicine-card" style="animation-delay: ${index * 0.08}s">
+                        <div class="card-header">
+                            <h3 class="medicine-name">${result.name || 'Unknown Medicine'}</h3>
+                            <div class="card-badges">
+                                <span class="score-badge">RRF ${score}</span>
+                            </div>
+                        </div>
+
+                        ${therapyClass ? `
+                            <div class="therapeutic-class">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l4.59-4.58L18 11l-6 6z"/></svg>
+                                ${therapyClass}
+                            </div>
+                        ` : ''}
+
+                        <div class="card-section">
+                            <div class="section-label">Uses & Indications</div>
+                            <div class="uses-tags">${usesHtml}</div>
+                        </div>
+
+                        ${hasSideEffects ? `
+                            <div class="card-section">
+                                <button class="side-effects-toggle" onclick="toggleSideEffects(this)">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M19 9l-7 7-7-7"/>
+                                    </svg>
+                                    Side Effects
+                                </button>
+                                <div class="side-effects-content">${sideEffects}</div>
+                            </div>
+                        ` : ''}
+
+                        ${substitutesHtml ? `
+                            <div class="card-section">
+                                <div class="section-label">Alternatives</div>
+                                <div class="substitutes-list">${substitutesHtml}</div>
+                            </div>
+                        ` : ''}
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function toggleSideEffects(btn) {
+            btn.classList.toggle('open');
+            const content = btn.nextElementSibling;
+            content.classList.toggle('show');
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                </svg>
+                <span>${message}</span>
+            `;
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') performSearch();
+        });
+    </script>
+</body>
+</html>
